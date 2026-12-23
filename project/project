@@ -1,0 +1,30 @@
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain.prompts.prompt import PromptTemplate
+from langchain.output_parsers import StrOutputParser  # Corrected import
+import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
+if __name__ == "__main__":
+    # Define the prompt template
+    summary_prompt = """
+    Here I will be passing the country name, and you need to return the top music players' names of that country:
+    {country}
+    """
+    
+    prompt_template = PromptTemplate(input_variables=["country"], template=summary_prompt)  # Fixed typo
+    
+    # Initialize the LLM with the appropriate model and API key
+    llm = ChatGoogleGenerativeAI(model='gemini-1.5-flash', 
+                                 api_key=os.getenv('Google_API_KEY'))
+
+    # Chain the components together
+    chain = prompt_template | llm | StrOutputParser()
+
+    # Invoke the chain with a specific input
+    res = chain.invoke({"country": "India"})
+    
+    # Print the result
+    print(res)
